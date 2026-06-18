@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simulador de Atencion - Repuestos Automotrices</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-panel">
+        <div class="title-block">
+          <p class="eyebrow">Teoria de colas aplicada</p>
+          <h1>Simulador de atencion en tienda de repuestos</h1>
+          <p class="lead">Calcula el desempeno de un sistema M/M/s, compara contra el caso actual y traduce los indicadores en una lectura operativa clara.</p>
+        </div>
+
+        <div class="store-visual" aria-label="Diagrama de flujo de clientes y asesores">
+          <div class="street">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="queue-line" id="queueVisual"></div>
+          <div class="counter">
+            <div class="parts-wall">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="advisor-desk">
+              <strong id="visualServers">1</strong>
+              <small>asesor(es)</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form class="control-panel" id="simForm">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Parametros</p>
+              <h2>Escenario a evaluar</h2>
+            </div>
+            <button class="ghost-button" type="button" id="resetBtn" title="Restaurar valores del documento">Restaurar</button>
+          </div>
+
+          <label class="field">
+            <span>Franja horaria</span>
+            <select id="shiftSelect">
+              <option value="morning">Manana (08:00-12:00)</option>
+              <option value="afternoon">Tarde (13:00-17:00)</option>
+              <option value="closing">Cierre (17:00-19:00)</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Llegadas λ</span>
+              <input id="lambdaInput" type="number" min="0.1" step="0.1" value="7">
+              <small>clientes por hora</small>
+            </label>
+
+            <label class="field">
+              <span>Servicio μ</span>
+              <input id="muInput" type="number" min="0.1" step="0.1" value="8">
+              <small>clientes por hora por asesor</small>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Asesores activos</span>
+            <input id="serversInput" type="range" min="1" max="5" step="1" value="1">
+            <output id="serversOutput">1</output>
+          </label>
+
+          <div class="quick-actions" aria-label="Escenarios rapidos">
+            <button type="button" data-scenario="current">Actual M/M/1</button>
+            <button type="button" data-scenario="proposal">Propuesta M/M/2</button>
+            <button type="button" data-scenario="stress">Pico alto</button>
+          </div>
+        </form>
+
+        <section class="results-panel">
+          <div class="status-strip" id="statusStrip">
+            <span id="statusLabel">Calculando</span>
+            <strong id="statusText">-</strong>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Utilizacion</span>
+              <strong id="rhoValue">0%</strong>
+              <small id="rhoHelp">ocupacion por asesor</small>
+            </article>
+            <article class="metric">
+              <span>Espera en cola</span>
+              <strong id="wqValue">0 min</strong>
+              <small>antes de recibir asesoria</small>
+            </article>
+            <article class="metric">
+              <span>Tiempo total</span>
+              <strong id="wValue">0 min</strong>
+              <small>espera + atencion</small>
+            </article>
+            <article class="metric">
+              <span>Clientes en cola</span>
+              <strong id="lqValue">0</strong>
+              <small>promedio esperado</small>
+            </article>
+          </div>
+
+          <div class="comparison">
+            <div>
+              <p class="eyebrow">Comparacion</p>
+              <h2>Contra el sistema actual de la franja</h2>
+            </div>
+            <div class="comparison-grid">
+              <p><span>Reduccion de espera</span><strong id="waitReduction">-</strong></p>
+              <p><span>Reduccion de cola</span><strong id="queueReduction">-</strong></p>
+              <p><span>Prob. sistema vacio</span><strong id="p0Value">-</strong></p>
+            </div>
+          </div>
+
+          <div class="interpretation" id="interpretation">
+            Ajusta los parametros para obtener una interpretacion.
+          </div>
+
+          <details class="formula-box">
+            <summary>Ver formulas usadas</summary>
+            <p>ρ = λ / (s · μ). Para M/M/s: P₀ se calcula con la suma de Erlang C, Lq = P₀(λ/μ)^sρ / [s!(1−ρ)^2], L = Lq + λ/μ, Wq = Lq/λ y W = Wq + 1/μ.</p>
+          </details>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
